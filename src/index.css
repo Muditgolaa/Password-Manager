@@ -1,0 +1,7 @@
+@import "tailwindcss";
+
+@layer components {
+  .mycontainer {
+    @apply px-40 container py-16 mx-auto;
+  }
+}
