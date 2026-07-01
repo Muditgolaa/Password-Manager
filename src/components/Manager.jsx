@@ -1,5 +1,5 @@
 import React from "react";
-import { useRef, useState,useEffect } from "react";
+import { useRef, useState, useEffect } from "react";
 
 const Manager = () => {
   const [form, setForm] = useState({ site: "", username: "", password: "" });
@@ -9,7 +9,7 @@ const Manager = () => {
     let passwordsArray;
     if (passwords) {
       setpasswordArray(JSON.parse(passwords));
-    } 
+    }
   }, []);
 
   const ref = useRef();
@@ -109,6 +109,62 @@ const Manager = () => {
             </svg>
             Add Password
           </button>
+        </div>
+        <div className="passwords ">
+          <h2 className="text-2xl font-bold text-green-600 mb-4">
+            Your Passwords
+          </h2>
+          {passwordArray.length === 0 && <div> No passwords to show</div>}
+          {passwordArray.length != 0 && (
+            <table className="w-full border-collapse border border-green-500">
+              <thead>
+                <tr className="bg-green-100">
+                  <th className="border border-green-500 px-4 py-2 text-left">
+                    Website
+                  </th>
+                  <th className="border border-green-500 px-4 py-2 text-left">
+                    Username
+                  </th>
+                  <th className="border border-green-500 px-4 py-2 text-left">
+                    Password
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {passwordArray.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan="3"
+                      className="border border-green-500 px-4 py-2 text-center text-gray-500"
+                    >
+                      No passwords saved yet
+                    </td>
+                  </tr>
+                ) : (
+                  passwordArray.map((item, index) => (
+                    <tr key={index} className="hover:bg-green-50">
+                      <td className="border border-green-500 px-4 py-2">
+                        <a 
+                          href={item.site.includes('http') ? item.site : 'https://' + item.site}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-blue-600 hover:text-blue-800 underline"
+                        >
+                          {item.site}
+                        </a>
+                      </td>
+                      <td className="border border-green-500 px-4 py-2">
+                        {item.username}
+                      </td>
+                      <td className="border border-green-500 px-4 py-2">
+                        {item.password}
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          )}
         </div>
       </div>
     </>
