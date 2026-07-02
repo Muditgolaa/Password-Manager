@@ -10,13 +10,16 @@ const Navbar = () => {
         Pass
         <span className="text-green-500">OP/&gt;</span>
       </div>
-      <ul>
-        <li className="flex gap-3">
-        <a className="hover:font-bold" href="#home">HOME</a>
-        <a className="hover:font-bold" href="#about">ABOUT</a>
-        <a className="hover:font-bold" href="#contact">CONTACT</a>
-        </li>
-      </ul>
+      
+      <a
+        className="flex items-center justify-center gap-2 rounded-full bg-green-600 px-4 py-2 text-white shadow-md transition hover:bg-green-400"
+        href="https://github.com/Muditgolaa/Password-Manager"
+        target="_blank"
+        rel="noreferrer"
+      >
+        <img className="h-5 w-5 object-contain bg-green-600" src="/github.svg" alt="Github logo" />
+        <span className="font-medium">Github</span>
+      </a>
       </div>
     </nav>
   )

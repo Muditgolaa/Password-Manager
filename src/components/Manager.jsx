@@ -13,12 +13,17 @@ const Manager = () => {
   }, []);
 
   const ref = useRef();
+  const passwordRef = useRef();
 
   const showPassword = () => {
-    alert("show the password");
+    passwordRef.current.type = "text"
     if (ref.current.src.includes("/eyecross.svg")) {
+      passwordRef.current.type = "password";
       ref.current.src = "/eye.svg";
-    } else ref.current.src = "/eyecross.svg";
+    } else {
+      passwordRef.current.type = "text"
+      ref.current.src = "/eyecross.svg";
+    }
   };
 
   const savePassword = () => {
@@ -33,10 +38,11 @@ const Manager = () => {
 
   return (
     <>
-      <div className="absolute inset-0 -z-10 h-full w-full bg-green-50 bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-[size:14px_24px]">
-        <div className="absolute left-0 right-0 top-0 -z-10 m-auto h-[310px] w-[310px] rounded-full bg-green-400 opacity-20 blur-[100px]"></div>
-      </div>
-      <div className=" mx-auto mycontainer">
+      <div className="relative isolate min-h-screen overflow-hidden bg-green-50 bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-size-[14px_24px]">
+        <div className="pointer-events-none absolute inset-0 -z-10">
+          <div className="absolute left-0 right-0 top-0 m-auto h-77.5 w-77.5 rounded-full bg-green-400 opacity-20 blur-[100px]"></div>
+        </div>
+        <div className="mx-auto mycontainer relative z-10">
         <h1 className="logo font-bold text-2xl text-bold text-center">
           <span className="text-green-500">&lt;</span>
           Pass
@@ -66,15 +72,16 @@ const Manager = () => {
             />
             <div className="relative">
               <input
+                ref = {passwordRef}
                 value={form.password}
                 onChange={handleChange}
                 placeholder="Enter Password"
                 className="bg-white px-4 py-2 rounded-full border border-green-500 w-full"
-                type="text"
+                type="password"
                 name="password"
               />
               <span
-                className="absolute right-1 top-[3px] cursor-pointer"
+                className="absolute right-1 top-0.75 cursor-pointer"
                 onClick={showPassword}
               >
                 <img
@@ -165,6 +172,7 @@ const Manager = () => {
               </tbody>
             </table>
           )}
+        </div>
         </div>
       </div>
     </>
