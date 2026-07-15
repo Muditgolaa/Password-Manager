@@ -1,15 +1,21 @@
 import React from "react";
 import { useRef, useState, useEffect } from "react";
- import { ToastContainer, toast } from 'react-toastify';
+import { ToastContainer, toast } from "react-toastify";
+import { v4 as uuidv4 } from 'uuid'; 
 
 const Manager = () => {
-  const [form, setForm] = useState({ site: "", username: "", password: "" });
-  const [passwordArray, setpasswordArray] = useState([]);
+  const [form, setForm] = useState({
+    site: "",
+    username: "",
+    password: "",
+    action: "",
+  });
+  const [passwordArray, setPasswordArray] = useState([]);
   useEffect(() => {
     let passwords = localStorage.getItem("passwords");
     let passwordsArray;
     if (passwords) {
-      setpasswordArray(JSON.parse(passwords));
+      setPasswordArray(JSON.parse(passwords));
     }
   }, []);
 
@@ -17,18 +23,18 @@ const Manager = () => {
   const passwordRef = useRef();
 
   const copyText = (text) => {
-    toast('Copied to clipboard!', {
-position: "top-right",
-autoClose: 5000,
-hideProgressBar: false,
-closeOnClick: false,
-pauseOnHover: true,
-draggable: true,
-progress: undefined,
-theme: "light",
-});
-  navigator.clipboard.writeText(text);
-};
+    toast("Copied to clipboard!", {
+      position: "top-right",
+      autoClose: 5000,
+      hideProgressBar: false,
+      closeOnClick: false,
+      pauseOnHover: true,
+      draggable: true,
+      progress: undefined,
+      theme: "light",
+    });
+    navigator.clipboard.writeText(text);
+  };
 
   const showPassword = () => {
     passwordRef.current.type = "text";
@@ -42,10 +48,28 @@ theme: "light",
   };
 
   const savePassword = () => {
-    setpasswordArray([...passwordArray, form]);
-    localStorage.setItem("passwords", JSON.stringify([...passwordArray, form]));
-    console.log(passwordArray);
+    const newPassword = { ...form, id: uuidv4() };
+    const updatedPasswords = [...passwordArray, newPassword];
+    setPasswordArray(updatedPasswords);
+    localStorage.setItem("passwords", JSON.stringify(updatedPasswords));
+    console.log(updatedPasswords);
+    setForm({site: "",username: "",password: "",});
   };
+
+  const deletePassword = (id) =>{
+    let c = confirm("Are you sure you want to delete this password?");
+    if(c){
+      console.log("Deleting this password with id:", id);
+      setPasswordArray(passwordArray.filter(item => item.id !== id));
+      localStorage.setItem("passwords", JSON.stringify(passwordArray.filter(item => item.id !== id)));
+    }
+  }
+  
+  const editPassword = (id) =>{
+    console.log("Editing  this password with id:", id);
+    setForm(passwordArray.find(item => item.id === id));
+    setPasswordArray(passwordArray.filter(item => item.id !== id));
+  }
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -53,18 +77,18 @@ theme: "light",
 
   return (
     <>
-    <ToastContainer
-position="top-right"
-autoClose={5000}
-hideProgressBar={false}
-newestOnTop={false}
-closeOnClick={false}
-rtl={false}
-pauseOnFocusLoss
-draggable
-pauseOnHover
-theme="light"
-/> 
+      <ToastContainer
+        position="top-right"
+        autoClose={5000}
+        hideProgressBar={false}
+        newestOnTop={false}
+        closeOnClick={false}
+        rtl={false}
+        pauseOnFocusLoss
+        draggable
+        pauseOnHover
+        theme="light"
+      />
       <div className="relative isolate min-h-screen overflow-hidden bg-green-50 bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-size-[14px_24px]">
         <div className="pointer-events-none absolute inset-0 -z-10">
           <div className="absolute left-0 right-0 top-0 m-auto h-77.5 w-77.5 rounded-full bg-green-400 opacity-20 blur-[100px]"></div>
@@ -141,7 +165,7 @@ theme="light"
                 <path d="M22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22C17.5228 22 22 17.5228 22 12Z"></path>
                 <path d="M12 8V16M16 12H8"></path>
               </svg>
-              Add Password
+              Save Password
             </button>
           </div>
           <div className="passwords ">
@@ -156,6 +180,7 @@ theme="light"
                     <th className="px-4 py-2 text-center">Site</th>
                     <th className="px-4 py-2 text-center">Username</th>
                     <th className="px-4 py-2 text-center">Password</th>
+                    <th className="px-4 py-2 text-center">Action</th>
                   </tr>
                 </thead>
                 <tbody className="bg-green-100">
@@ -194,8 +219,18 @@ theme="light"
                               className="cursor-pointer"
                               onClick={() => copyText(item.site)}
                             >
-                              <path d="M9 15C9 12.1716 9 10.7574 9.87868 9.87868C10.7574 9 12.1716 9 15 9L16 9C18.8284 9 20.2426 9 21.1213 9.87868C22 10.7574 22 12.1716 22 15V16C22 18.8284 22 20.2426 21.1213 21.1213C20.2426 22 18.8284 22 16 22H15C12.1716 22 10.7574 22 9.87868 21.1213C9 20.2426 9 18.8284 9 16L9 15Z" stroke="currentColor" strokeWidth="1.5"/>
-                              <path d="M16.9999 9C16.9975 6.04291 16.9528 4.51121 16.0022 3.55296C15.0555 2.59863 13.5303 2.55295 10.4999 2.55295C7.46955 2.55295 5.94436 2.59863 4.99766 3.55296C4.05097 4.50729 4.00171 6.04291 4.00171 9C4.00171 11.9571 3.98622 13.4888 4.99766 14.4470C5.94436 15.4013 7.46955 15.4470 10.4999 15.4470" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                              <path
+                                d="M9 15C9 12.1716 9 10.7574 9.87868 9.87868C10.7574 9 12.1716 9 15 9L16 9C18.8284 9 20.2426 9 21.1213 9.87868C22 10.7574 22 12.1716 22 15V16C22 18.8284 22 20.2426 21.1213 21.1213C20.2426 22 18.8284 22 16 22H15C12.1716 22 10.7574 22 9.87868 21.1213C9 20.2426 9 18.8284 9 16L9 15Z"
+                                stroke="currentColor"
+                                strokeWidth="1.5"
+                              />
+                              <path
+                                d="M16.9999 9C16.9975 6.04291 16.9528 4.51121 16.0022 3.55296C15.0555 2.59863 13.5303 2.55295 10.4999 2.55295C7.46955 2.55295 5.94436 2.59863 4.99766 3.55296C4.05097 4.50729 4.00171 6.04291 4.00171 9C4.00171 11.9571 3.98622 13.4888 4.99766 14.4470C5.94436 15.4013 7.46955 15.4470 10.4999 15.4470"
+                                stroke="currentColor"
+                                strokeWidth="1.5"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                              />
                             </svg>
                           </span>
                         </td>
@@ -212,8 +247,18 @@ theme="light"
                               className="cursor-pointer"
                               onClick={() => copyText(item.username)}
                             >
-                              <path d="M9 15C9 12.1716 9 10.7574 9.87868 9.87868C10.7574 9 12.1716 9 15 9L16 9C18.8284 9 20.2426 9 21.1213 9.87868C22 10.7574 22 12.1716 22 15V16C22 18.8284 22 20.2426 21.1213 21.1213C20.2426 22 18.8284 22 16 22H15C12.1716 22 10.7574 22 9.87868 21.1213C9 20.2426 9 18.8284 9 16L9 15Z" stroke="currentColor" strokeWidth="1.5"/>
-                              <path d="M16.9999 9C16.9975 6.04291 16.9528 4.51121 16.0022 3.55296C15.0555 2.59863 13.5303 2.55295 10.4999 2.55295C7.46955 2.55295 5.94436 2.59863 4.99766 3.55296C4.05097 4.50729 4.00171 6.04291 4.00171 9C4.00171 11.9571 3.98622 13.4888 4.99766 14.4470C5.94436 15.4013 7.46955 15.4470 10.4999 15.4470" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                              <path
+                                d="M9 15C9 12.1716 9 10.7574 9.87868 9.87868C10.7574 9 12.1716 9 15 9L16 9C18.8284 9 20.2426 9 21.1213 9.87868C22 10.7574 22 12.1716 22 15V16C22 18.8284 22 20.2426 21.1213 21.1213C20.2426 22 18.8284 22 16 22H15C12.1716 22 10.7574 22 9.87868 21.1213C9 20.2426 9 18.8284 9 16L9 15Z"
+                                stroke="currentColor"
+                                strokeWidth="1.5"
+                              />
+                              <path
+                                d="M16.9999 9C16.9975 6.04291 16.9528 4.51121 16.0022 3.55296C15.0555 2.59863 13.5303 2.55295 10.4999 2.55295C7.46955 2.55295 5.94436 2.59863 4.99766 3.55296C4.05097 4.50729 4.00171 6.04291 4.00171 9C4.00171 11.9571 3.98622 13.4888 4.99766 14.4470C5.94436 15.4013 7.46955 15.4470 10.4999 15.4470"
+                                stroke="currentColor"
+                                strokeWidth="1.5"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                              />
                             </svg>
                           </span>
                         </td>
@@ -230,9 +275,35 @@ theme="light"
                               className="cursor-pointer"
                               onClick={() => copyText(item.password)}
                             >
-                              <path d="M9 15C9 12.1716 9 10.7574 9.87868 9.87868C10.7574 9 12.1716 9 15 9L16 9C18.8284 9 20.2426 9 21.1213 9.87868C22 10.7574 22 12.1716 22 15V16C22 18.8284 22 20.2426 21.1213 21.1213C20.2426 22 18.8284 22 16 22H15C12.1716 22 10.7574 22 9.87868 21.1213C9 20.2426 9 18.8284 9 16L9 15Z" stroke="currentColor" strokeWidth="1.5"/>
-                              <path d="M16.9999 9C16.9975 6.04291 16.9528 4.51121 16.0022 3.55296C15.0555 2.59863 13.5303 2.55295 10.4999 2.55295C7.46955 2.55295 5.94436 2.59863 4.99766 3.55296C4.05097 4.50729 4.00171 6.04291 4.00171 9C4.00171 11.9571 3.98622 13.4888 4.99766 14.4470C5.94436 15.4013 7.46955 15.4470 10.4999 15.4470" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                              <path
+                                d="M9 15C9 12.1716 9 10.7574 9.87868 9.87868C10.7574 9 12.1716 9 15 9L16 9C18.8284 9 20.2426 9 21.1213 9.87868C22 10.7574 22 12.1716 22 15V16C22 18.8284 22 20.2426 21.1213 21.1213C20.2426 22 18.8284 22 16 22H15C12.1716 22 10.7574 22 9.87868 21.1213C9 20.2426 9 18.8284 9 16L9 15Z"
+                                stroke="currentColor"
+                                strokeWidth="1.5"
+                              />
+                              <path
+                                d="M16.9999 9C16.9975 6.04291 16.9528 4.51121 16.0022 3.55296C15.0555 2.59863 13.5303 2.55295 10.4999 2.55295C7.46955 2.55295 5.94436 2.59863 4.99766 3.55296C4.05097 4.50729 4.00171 6.04291 4.00171 9C4.00171 11.9571 3.98622 13.4888 4.99766 14.4470C5.94436 15.4013 7.46955 15.4470 10.4999 15.4470"
+                                stroke="currentColor"
+                                strokeWidth="1.5"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                              />
                             </svg>
+                          </span>
+                        </td>
+                        <td className="px-4 py-2 text-center">
+                          <span className="cursor-pointer mx-2" onClick={() =>{editPassword(item.id)}}>
+                            <lord-icon
+                              src="https://cdn.lordicon.com/exymduqj.json"
+                              trigger="hover"
+                              style={{ width: "25px", height: "25px" }}
+                            ></lord-icon>
+                          </span>
+                          <span className="cursor-pointer mx-2" onClick={() =>{deletePassword(item.id)}}>
+                            <lord-icon
+                              src="https://cdn.lordicon.com/jzinekkv.json"
+                              trigger="hover"
+                              style={{ width: "25px", height: "25px" }}
+                            ></lord-icon>
                           </span>
                         </td>
                       </tr>
