@@ -17,8 +17,8 @@ const Navbar = () => {
         target="_blank"
         rel="noreferrer"
       >
-        <img className="h-5 w-5 object-contain bg-green-600" src="/github.svg" alt="Github logo" />
-        <span className="font-medium">Github</span>
+        <img className="h-5 w-5 hover:bg-green-400 object-contain bg-green-600" src="/github.svg" alt="Github logo" />
+        <span className="hover:bg-green-400 font-medium">Github</span>
       </a>
       </div>
     </nav>
