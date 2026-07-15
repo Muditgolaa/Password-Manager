@@ -31,7 +31,7 @@ const Manager = () => {
       pauseOnHover: true,
       draggable: true,
       progress: undefined,
-      theme: "light",
+      theme: "dark",
     });
     navigator.clipboard.writeText(text);
   };
@@ -48,17 +48,42 @@ const Manager = () => {
   };
 
   const savePassword = () => {
-    const newPassword = { ...form, id: uuidv4() };
-    const updatedPasswords = [...passwordArray, newPassword];
-    setPasswordArray(updatedPasswords);
-    localStorage.setItem("passwords", JSON.stringify(updatedPasswords));
-    console.log(updatedPasswords);
-    setForm({site: "",username: "",password: "",});
+    if(form.site.length > 3 && form.username.length > 3 && form.password.length > 3){
+      const newPassword = { ...form, id: uuidv4() };
+      const updatedPasswords = [...passwordArray, newPassword];
+      setPasswordArray(updatedPasswords);
+      localStorage.setItem("passwords", JSON.stringify(updatedPasswords));
+      console.log(updatedPasswords);
+      setForm({site: "",username: "",password: "",});
+      toast("Password saved!", {
+        position: "top-right",
+        autoClose: 5000,
+        hideProgressBar: false,
+        closeOnClick: false,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        theme: "dark",
+      });
+    }
+    else{
+      toast("Password not saved!",{theme:"dark"})
+    }
   };
 
   const deletePassword = (id) =>{
     let c = confirm("Are you sure you want to delete this password?");
     if(c){
+      toast("Password deleted!", {
+      position: "top-right",
+      autoClose: 5000,
+      hideProgressBar: false,
+      closeOnClick: false,
+      pauseOnHover: true,
+      draggable: true,
+      progress: undefined,
+      theme: "dark",
+    });
       console.log("Deleting this password with id:", id);
       setPasswordArray(passwordArray.filter(item => item.id !== id));
       localStorage.setItem("passwords", JSON.stringify(passwordArray.filter(item => item.id !== id)));
@@ -87,13 +112,13 @@ const Manager = () => {
         pauseOnFocusLoss
         draggable
         pauseOnHover
-        theme="light"
+        theme="dark"
       />
       <div className="relative isolate min-h-screen overflow-hidden bg-green-50 bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-size-[14px_24px]">
         <div className="pointer-events-none absolute inset-0 -z-10">
           <div className="absolute left-0 right-0 top-0 m-auto h-77.5 w-77.5 rounded-full bg-green-400 opacity-20 blur-[100px]"></div>
         </div>
-        <div className="mx-auto mycontainer relative z-10">
+        <div className="p-3 md:mycontainer min-h-[88.2vh] ">
           <h1 className="logo font-bold text-2xl text-bold text-center">
             <span className="text-green-500">&lt;</span>
             Pass
@@ -110,18 +135,19 @@ const Manager = () => {
               className="bg-white px-4 py-2 rounded-full border border-green-500 w-full"
               type="text"
               name="site"
-              id=""
+              id="site"
             />
-            <div className="flex w-full gap-8">
+            <div className="flex w-full gap-8 flex-col md:flex-row ">
               <input
                 value={form.username}
                 onChange={handleChange}
                 placeholder="Enter Username"
-                className="bg-white px-4 py-2 rounded-full border border-green-500 w-full"
+                className="bg-white px-4 py-2 rounded-full border border-green-500 w-full md:w-3/5"
                 type="text"
                 name="username"
+                id="username"
               />
-              <div className="relative">
+              <div className="relative w-full md:w-2/5">
                 <input
                   ref={passwordRef}
                   value={form.password}
@@ -130,6 +156,7 @@ const Manager = () => {
                   className="bg-white px-4 py-2 rounded-full border border-green-500 w-full"
                   type="password"
                   name="password"
+                  id="password"
                 />
                 <span
                   className="absolute right-1 top-0.75 cursor-pointer"
@@ -174,7 +201,7 @@ const Manager = () => {
             </h2>
             {passwordArray.length === 0 && <div> No passwords to show</div>}
             {passwordArray.length != 0 && (
-              <table className="w-full rounded-lg overflow-hidden">
+              <table className="w-full rounded-lg overflow-hidden mb:10">
                 <thead className="bg-green-800 text-white">
                   <tr>
                     <th className="px-4 py-2 text-center">Site</th>
